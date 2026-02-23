@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/styles.css">
+    <title>Simulador de Señales de Control</title>
+</head>
+<body>
+    <h1>Simulador de Señales de Control</h1>
+    <form method="POST">
+        <label for="sim_type">Selecciona el tipo de simulador:</label><br>
+        <select name="sim_type" id="sim_type">
+            <option value="open_loop" {% if sim_type == 'open_loop' %}selected{% endif %}>Lazo Abierto</option>
+            <option value="closed_loop" {% if sim_type == 'closed_loop' %}selected{% endif %}>Lazo Cerrado</option>
+        </select><br><br>
+        <label for="sp">Valor de Step (sp):</label><br>
+        <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="sp" value="{{ sp|default('') }}" required><br><br>
+        <label for="k">Ganancia de Transferencia (k):</label><br>
+        <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="k" value="{{ k|default('') }}" required><br><br>
+        <label for="tao">Tao:</label><br>
+        <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="tao" value="{{ tao|default('') }}" required><br><br>
+        <label for="t_max">Tiempo a Simular (s):</label><br>
+        <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="t_max" value="{{ t_max|default('') }}" required><br><br>
+        <div id="closed_loop_params" style="display:{% if sim_type == 'closed_loop' %}block{% else %}none{% endif %};">
+            <label for="kc">Ganancia del Controlador (kc):</label><br>
+            <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="kc" value="{{ kc|default('') }}"><br><br>
+            <label for="taoi">Tiempo Integral (taoi):</label><br>
+            <input type="text" pattern="^-?\d+\.\d+$" title="Ingresa un número con punto decimal (ej: 1.0, 0.052)" name="taoi" value="{{ taoi|default('') }}"><br><br>
+        </div>
+        <button type="submit">Simular</button>
+    </form>
+    <div>
+        {% if plot_url %}
+            <h2>Resultado:</h2>
+            <img src="data:image/png;base64,{{ plot_url }}" alt="Gráfico de Respuesta">
+            <div style="margin-top: 12px;">
+                <a href="data:image/png;base64,{{ plot_url }}" download="simulacion.png">
+                    <button type="button">Descargar gráfica</button>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    <script>
+        function toggleClosedLoopParams() {
+            var simType = document.getElementById('sim_type').value;
+            var closedLoopParams = document.getElementById('closed_loop_params');
+            if (simType === 'closed_loop') {
+                closedLoopParams.style.display = 'block';
+            } else {
+                closedLoopParams.style.display = 'none';
+            }
+        }
+
+        document.getElementById('sim_type').addEventListener('change', toggleClosedLoopParams);
+        window.addEventListener('DOMContentLoaded', toggleClosedLoopParams);
+    </script>
+</body>
+</html>
